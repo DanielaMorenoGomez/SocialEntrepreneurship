@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lima Bakery Food Waste - Systems Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+
+        .systems-map {
+            position: relative;
+            width: 100%;
+            height: 1100px;
+            margin: 30px 0;
+            border: 1px solid #ecf0f1;
+            border-radius: 10px;
+            background: #fafbfc;
+        }
+
+        /* Center problem - VERY SMALL */
+        .center-problem {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .center-problem h2 {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .center-problem .stat {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 3px 0;
+        }
+
+        .center-problem p {
+            font-size: 0.7em;
+            opacity: 0.95;
+        }
+
+        /* Cause branches - STATIC, NO HOVER */
+        .cause-branch {
+            position: absolute;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-left: 4px solid;
+            font-size: 0.8em;
+        }
+
+        .cause-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon {
+            font-size: 1.3em;
+        }
+
+        .sub-cause {
+            margin-left: 12px;
+            padding-left: 10px;
+            border-left: 2px dashed #bdc3c7;
+            margin-top: 6px;
+            font-size: 0.95em;
+            color: #555;
+            line-height: 1.3;
+        }
+
+        .why {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 0.85em;
+            margin-top: 3px;
+        }
+
+        /* Branch positions - MAXIMALLY SPREAD OUT */
+        .overproduction {
+            top: 2%;
+            left: 1%;
+            width: 380px;
+            border-color: #3498db;
+        }
+
+        .inflexible-pricing {
+            bottom: 2%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 420px;
+            border-color: #e74c3c;
+        }
+
+        .limited-channels {
+            top: 2%;
+            right: 1%;
+            width: 380px;
+            border-color: #f39c12;
+        }
+
+        .cultural-expectations {
+            top: 42%;
+            left: 1%;
+            width: 380px;
+            border-color: #9b59b6;
+        }
+
+        /* NEW: Additional context box on right side */
+        .context-box {
+            top: 42%;
+            right: 1%;
+            width: 380px;
+            border-color: #1abc9c;
+        }
+
+        /* Connection lines */
+        svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Stats panel */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        /* Legend */
+        .legend {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .legend h3 {
+            margin-bottom: 12px;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+            font-size: 0.9em;
+        }
+
+        .legend-color {
+            width: 35px;
+            height: 18px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .solution-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            border-radius: 10px;
+        }
+
+        .solution-box h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .solution-box p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        /* Print optimization */
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .container {
+                box-shadow: none;
+            }
+            
+            .systems-map {
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Large screen optimization */
+        @media (min-width: 1600px) {
+            .systems-map {
+                height: 1000px;
+            }
+            
+            .cause-branch {
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥖 Lima Bakery Food Waste Systems Map</h1>
+        <p class="subtitle">A comprehensive view of the interconnected causes driving 30-40% daily waste</p>
+
+        <div class="systems-map">
+            <!-- Center Problem - MINIMAL SIZE -->
+            <div class="center-problem">
+                <h2>WASTE</h2>
+                <div class="stat">30-40%</div>
+                <p>daily loss</p>
+            </div>
+
+            <!-- Connection Lines - SIMPLE -->
+            <svg>
+                <!-- Lines from center to each branch -->
+                <line x1="50%" y1="35%" x2="22%" y2="12%" stroke="#3498db" stroke-width="1.5" opacity="0.25" stroke-dasharray="5,5"/>
+                <line x1="50%" y1="35%" x2="50%" y2="88%" stroke="#e74c3c" stroke-width="1.5" opacity="0.25" stroke-dasharray="5,5"/>
+                <line x1="50%" y1="35%" x2="78%" y2="12%" stroke="#f39c12" stroke-width="1.5" opacity="0.25" stroke-dasharray="5,5"/>
+                <line x1="50%" y1="35%" x2="22%" y2="52%" stroke="#9b59b6" stroke-width="1.5" opacity="0.25" stroke-dasharray="5,5"/>
+                <line x1="50%" y1="35%" x2="78%" y2="52%" stroke="#1abc9c" stroke-width="1.5" opacity="0.25" stroke-dasharray="5,5"/>
+            </svg>
+
+            <!-- Branch 1: Overproduction (TOP LEFT) -->
+            <div class="cause-branch overproduction">
+                <div class="cause-title">
+                    <span class="icon">📈</span>
+                    OVERPRODUCTION
+                </div>
+                <div class="sub-cause">
+                    <strong>20-30% excess inventory daily</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Unpredictable demand patterns
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            No forecasting/reservation systems
+                            <div class="why">→ Why?</div>
+                            <div class="sub-cause">
+                                Low tech literacy (avg owner age 55+)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Stock-out fear</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Customers won't return if items unavailable
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            High local competition + low switching costs
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Batch production economics</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Full oven batches more efficient
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            High energy costs (gas/electricity)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branch 2: Limited Channels (TOP RIGHT) -->
+            <div class="cause-branch limited-channels">
+                <div class="cause-title">
+                    <span class="icon">📍</span>
+                    LIMITED CHANNELS
+                </div>
+                <div class="sub-cause">
+                    <strong>Walk-in traffic only</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        No delivery infrastructure
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            Can't afford 30% delivery app fees
+                            <div class="why">→ Why?</div>
+                            <div class="sub-cause">
+                                Low-margin product (bread)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>No online presence</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        "Bread sells itself" mentality
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            Same business model for 20+ years
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Time constraint (close at 9pm)</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Staff wants to go home
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            No after-hours sales mechanism
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>No B2B relationships</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Baker mentality (not business developer)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branch 3: Cultural Expectations (MIDDLE LEFT) -->
+            <div class="cause-branch cultural-expectations">
+                <div class="cause-title">
+                    <span class="icon">👥</span>
+                    CULTURAL EXPECTATIONS
+                </div>
+                <div class="sub-cause">
+                    <strong>Fresh bread demand only</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Freshness = quality belief
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            Texture changes after 12 hours
+                            <div class="why">→ Why?</div>
+                            <div class="sub-cause">
+                                No preservatives (artisan tradition)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Daily purchase habit</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Limited home storage space
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            Compact urban housing (high density)
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Social stigma of "old" food</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Day-old bread = poor hospitality
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            Food expresses care/status culturally
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Abundance expectation</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Full shelves = quality signal
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branch 4: Inflexible Pricing (BOTTOM CENTER) -->
+            <div class="cause-branch inflexible-pricing">
+                <div class="cause-title">
+                    <span class="icon">💰</span>
+                    INFLEXIBLE PRICING
+                </div>
+                <div class="sub-cause">
+                    <strong>No end-of-day discounts</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Fear of perceived value damage
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            "Discount = poor quality" belief
+                            <div class="why">→ Why?</div>
+                            <div class="sub-cause">
+                                No successful local examples
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Customer training problem</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Today's discount = tomorrow's wait
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            Consumers learn patterns (rational behavior)
+                            <div class="why">→ Why?</div>
+                            <div class="sub-cause">
+                                Erodes full-price sales revenue
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Manual pricing</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Basic POS (cash registers only)
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            Thin margins prevent tech investment
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 10px;">
+                    <strong>Staff not empowered</strong>
+                    <div class="why">→ Why?</div>
+                    <div class="sub-cause">
+                        Owner trust issues (fear of theft)
+                        <div class="why">→ Why?</div>
+                        <div class="sub-cause">
+                            No audit/tracking systems
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branch 5: Reinforcing Loops (MIDDLE RIGHT) -->
+            <div class="cause-branch context-box">
+                <div class="cause-title">
+                    <span class="icon">🔄</span>
+                    FEEDBACK LOOPS
+                </div>
+                <div class="sub-cause">
+                    <strong>1. Abundance Trap</strong>
+                    <div style="margin-top: 6px; color: #3498db; font-size: 0.9em;">
+                        Overproduction → Full shelves → Customer expectations → Fear of stockouts → Overproduction
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 12px;">
+                    <strong>2. Discount Trap</strong>
+                    <div style="margin-top: 6px; color: #e74c3c; font-size: 0.9em;">
+                        Discounts → Customers wait → Lower full-price sales → Can't afford discounts → Must waste
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 12px;">
+                    <strong>3. Technology Gap</strong>
+                    <div style="margin-top: 6px; color: #f39c12; font-size: 0.9em;">
+                        Low margins → No tech investment → Manual/inefficient → Lower margins
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 12px;">
+                    <strong>4. Information Gap</strong>
+                    <div style="margin-top: 6px; color: #9b59b6; font-size: 0.9em;">
+                        No demand data → Overproduce → Waste/loss → No budget for forecasting → No data
+                    </div>
+                </div>
+                <div class="sub-cause" style="margin-top: 16px;">
+                    <strong>Key Interconnection:</strong>
+                    <div style="margin-top: 6px; color: #555; font-size: 0.9em;">
+                        All four branches reinforce each other. Cultural expectations drive overproduction, which strains margins, preventing tech investment, which limits sales channels, perpetuating the cycle.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Stats -->
+        <div class="stats-panel">
+            <div class="stat-card">
+                <h3>2,737</h3>
+                <p>Tons wasted annually</p>
+            </div>
+            <div class="stat-card">
+                <h3>S/. 12.5M</h3>
+                <p>Lost revenue/year</p>
+            </div>
+            <div class="stat-card">
+                <h3>20,000</h3>
+                <p>Could be fed daily</p>
+            </div>
+            <div class="stat-card">
+                <h3>5,474</h3>
+                <p>Tons CO₂ annually</p>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <h3>🔑 Systems Map Legend</h3>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3498db;"></div>
+                <span><strong>Overproduction:</strong> Excess inventory driven by fear and lack of demand forecasting</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f39c12;"></div>
+                <span><strong>Limited Channels:</strong> Geographic and temporal constraints on sales opportunities</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #9b59b6;"></div>
+                <span><strong>Cultural Expectations:</strong> Peruvian food culture demands freshness and abundance</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e74c3c;"></div>
+                <span><strong>Inflexible Pricing:</strong> Fear of value erosion and customer training prevents discounting</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #1abc9c;"></div>
+                <span><strong>Feedback Loops:</strong> Self-reinforcing dynamics that keep the system stuck</span>
+            </div>
+        </div>
+
+        <!-- Solution -->
+        <div class="solution-box">
+            <h3>💡 Solution: Breaking the System Lock</h3>
+            <p>
+                Our platform ("<strong>Pan del Día</strong>") breaks multiple causal chains:
+                <br><br>
+                <strong>✂️ Cuts Limited Channels:</strong> Digital marketplace extends reach beyond walk-in radius, enabling evening sales
+                <br><strong>✂️ Enables Flexible Pricing:</strong> Separate discount channel doesn't train regular customers to wait (different market segment)
+                <br><strong>✂️ Addresses Information Gap:</strong> Aggregated data reveals demand patterns for better production planning over time
+                <br><strong>✂️ Reframes Cultural Barrier:</strong> "Smart shopping" positioning reduces stigma—discount as savvy, not poverty
+                <br><br>
+                <em><strong>Key Insight:</strong> We're not changing baker behavior or consumer culture (very hard). We're adding a NEW CHANNEL with different rules, leaving existing business intact. This parallel system breaks the deadlock without requiring systemic transformation—classic social entrepreneurship leverage.</em>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
